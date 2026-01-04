@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Susun Kalimat Bahasa Inggris</title>
+
+<style>
+    body {
+        background-color: #0b3d2e; /* hijau tua */
+        font-family: Arial, sans-serif;
+        color: black;
+    }
+
+    .container {
+        width: 600px;
+        margin: 40px auto;
+        background-color: pink; /* skin soal pink */
+        padding: 20px;
+        border-radius: 10px;
+    }
+
+    h2 {
+        text-align: center;
+    }
+
+    .words {
+        margin-bottom: 15px;
+    }
+
+    .word {
+        display: inline-block;
+        padding: 8px 12px;
+        background-color: white;
+        border: 1px solid #555;
+        border-radius: 5px;
+        margin: 5px;
+        cursor: grab;
+    }
+
+    textarea {
+        width: 100%;
+        height: 80px;
+        background-color: white; /* textarea putih */
+        font-size: 16px;
+        padding: 10px;
+    }
+
+    .buttons {
+        margin-top: 15px;
+        text-align: center;
+    }
+
+    button {
+        padding: 8px 14px;
+        margin: 5px;
+        cursor: pointer;
+    }
+
+    .feedback {
+        text-align: center;
+        font-weight: bold;
+        margin-top: 10px;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2 id="title">Kalimat 1</h2>
+
+    <div class="words" id="wordContainer"></div>
+
+    <textarea id="answer"
+        ondrop="drop(event)"
+        ondragover="allowDrop(event)">
+    </textarea>
+
+    <div class="buttons">
+        <button onclick="checkAnswer()">Hasil</button>
+        <button onclick="resetQuestion()">Reset</button><br>
+        <button onclick="prevQuestion()">Previous</button>
+        <button onclick="nextQuestion()">Next</button>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+</div>
+
+<script>
+const questions = [
+    ["I","am","going","to","the","market"],
+    ["I","will","go","to","the","mountain"],
+    ["I","will","play","football","tomorrow"],
+    ["I","am","speaking","english"],
+    ["I","went","to","the","zoo","yesterday"]
+];
+
+const answers = [
+    "I am going to the market",
+    "I will go to the mountain",
+    "I will play football tomorrow",
+    "I am speaking english",
+    "I went to the zoo yesterday"
+];
+
+let current = 0;
+
+function shuffle(array) {
+    return array.sort(() => Math.random() - 0.5);
+}
+
+function loadQuestion() {
+    document.getElementById("title").innerText = "Kalimat " + (current + 1);
+    document.getElementById("feedback").innerText = "";
+    document.getElementById("answer").value = "";
+
+    const container = document.getElementById("wordContainer");
+    container.innerHTML = "";
+
+    shuffle([...questions[current]]).forEach(word => {
+        const span = document.createElement("span");
+        span.className = "word";
+        span.innerText = word;
+        span.draggable = true;
+        span.ondragstart = drag;
+        container.appendChild(span);
+    });
+}
+
+function allowDrop(ev) {
+    ev.preventDefault();
+}
+
+function drag(ev) {
+    ev.dataTransfer.setData("text", ev.target.innerText);
+    ev.target.remove(); // kata menghilang setelah dipindah
+}
+
+function drop(ev) {
+    ev.preventDefault();
+    const data = ev.dataTransfer.getData("text");
+    document.getElementById("answer").value += data + " ";
+}
+
+function checkAnswer() {
+    const userAnswer = document.getElementById("answer").value.trim();
+    const feedback = document.getElementById("feedback");
+
+    if (userAnswer === answers[current]) {
+        feedback.style.color = "green";
+        feedback.innerText = "Hebat jawaban anda benar";
+    } else {
+        feedback.style.color = "red";
+        feedback.innerText = "Ma’af jawaban anda salah, ulangi lagi";
+    }
+}
+
+function resetQuestion() {
+    loadQuestion();
+}
+
+function nextQuestion() {
+    if (current < questions.length - 1) {
+        current++;
+        loadQuestion();
+    }
+}
+
+function prevQuestion() {
+    if (current > 0) {
+        current--;
+        loadQuestion();
+    }
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
